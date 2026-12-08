@@ -43,8 +43,8 @@ const hasTableOfContents = articleHeadings.length >= 2;
 const tocBaseDepth = Math.min(...articleHeadings.map((heading) => heading.depth));
 const isChinese = lang.toLowerCase().startsWith("zh");
 const ui = isChinese
-  ? { home: "首页", blog: "博客", toc: "目录", back: "返回博客", readingTime: (minutes: number) => `${minutes} 分钟` }
-  : { home: "Home", blog: "Blog", toc: "On this page", back: "Back to blog", readingTime: (minutes: number) => `${minutes} min read` };
+  ? { home: "首页", blog: "博客", toc: "目录", back: "返回博客", readingTime: (minutes: number) => `${minutes} 分钟`, views: "次阅读" }
+  : { home: "Home", blog: "Blog", toc: "On this page", back: "Back to blog", readingTime: (minutes: number) => `${minutes} min read`, views: "views" };
 const dateLabel = new Intl.DateTimeFormat(isChinese ? "zh-CN" : "en-US", {
   year: "numeric",
   month: isChinese ? "long" : "short",
@@ -129,6 +129,10 @@ const readingLabel = ui.readingTime(getReadingMinutes(post.body ?? ""));
             <time datetime={publishedDate}>{dateLabel}</time>
             <span class="blog-article-dot" aria-hidden="true">·</span>
             <span>{readingLabel}</span>
+            <span class="blog-article-views" data-view-count data-view-slug={post.id} hidden>
+              <span class="blog-article-dot" aria-hidden="true">·</span>
+              <span><span data-view-number></span> {ui.views}</span>
+            </span>
             <div class="blog-article-share">
               <BlogShareCard
                 title={post.data.title}
@@ -332,6 +336,13 @@ const readingLabel = ui.readingTime(getReadingMinutes(post.body ?? ""));
     color: var(--article-faint);
   }
 
+  /* Must not override [hidden]: the count only appears once the views API answers. */
+  .blog-article-views:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
   .blog-article-share {
     margin-left: auto;
   }
@@ -495,6 +506,41 @@ const readingLabel = ui.readingTime(getReadingMinutes(post.body ?? ""));
 </style>
 
 <script>
+  /**
+   * Records one view for this post (every page open counts) and shows the new total.
+   * The count stays hidden when the endpoint is missing, unconfigured or failing.
+   */
+  async function recordPostView(): Promise<void> {
+    const viewCount = document.querySelector<HTMLElement>("[data-view-count]");
+    const viewNumber = viewCount?.querySelector<HTMLElement>("[data-view-number]");
+    const slug = viewCount?.dataset.viewSlug;
+    if (!viewCount || !viewNumber || !slug) {
+      return;
+    }
+
+    try {
+      const response = await fetch("/api/views", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ slug }),
+        keepalive: true,
+      });
+      if (!response.ok) {
+        return;
+      }
+      const { views } = (await response.json()) as { views?: unknown };
+      if (typeof views !== "number" || !Number.isFinite(views)) {
+        return;
+      }
+      viewNumber.textContent = views.toLocaleString(document.documentElement.lang || undefined);
+      viewCount.hidden = false;
+    } catch {
+      // Network errors leave the count hidden; reading the post must never depend on it.
+    }
+  }
+
+  void recordPostView();
+
   const progressBar = document.querySelector<HTMLElement>("[data-reading-progress-bar]");
   const article = document.querySelector<HTMLElement>("[data-reading-article]");
   const contentRoot = document.querySelector<HTMLElement>("[data-blog-content]");
