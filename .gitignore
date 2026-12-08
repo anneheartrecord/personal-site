@@ -28,3 +28,6 @@ pnpm-debug.log*
 
 # git worktrees
 .worktrees/
+.vercel
+.env*
+!.env.example
