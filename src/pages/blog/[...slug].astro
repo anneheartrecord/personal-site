@@ -129,9 +129,16 @@ const readingLabel = ui.readingTime(getReadingMinutes(post.body ?? ""));
             <time datetime={publishedDate}>{dateLabel}</time>
             <span class="blog-article-dot" aria-hidden="true">·</span>
             <span>{readingLabel}</span>
-            <span class="blog-article-views" data-view-count data-view-slug={post.id} hidden>
+            <span class="blog-article-views" data-view-count data-view-slug={post.id} data-view-label={ui.views} hidden>
               <span class="blog-article-dot" aria-hidden="true">·</span>
-              <span><span data-view-number></span> {ui.views}</span>
+              <span class="blog-article-views-count">
+                <svg class="blog-article-views-icon" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                </svg>
+                <span data-view-number></span>
+                <span class="sr-only">{ui.views}</span>
+              </span>
             </span>
             <div class="blog-article-share">
               <BlogShareCard
@@ -343,6 +350,18 @@ const readingLabel = ui.readingTime(getReadingMinutes(post.body ?? ""));
     gap: 0.6rem;
   }
 
+  .blog-article-views-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .blog-article-views-icon {
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+  }
+
   .blog-article-share {
     margin-left: auto;
   }
@@ -532,7 +551,9 @@ const readingLabel = ui.readingTime(getReadingMinutes(post.body ?? ""));
       if (typeof views !== "number" || !Number.isFinite(views)) {
         return;
       }
-      viewNumber.textContent = views.toLocaleString(document.documentElement.lang || undefined);
+      const formatted = views.toLocaleString(document.documentElement.lang || undefined);
+      viewNumber.textContent = formatted;
+      viewCount.title = `${formatted} ${viewCount.dataset.viewLabel ?? ""}`.trim();
       viewCount.hidden = false;
     } catch {
       // Network errors leave the count hidden; reading the post must never depend on it.
