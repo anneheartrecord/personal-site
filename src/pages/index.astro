@@ -48,12 +48,10 @@ const homePosts = selectedHomePosts.length > 0 ? selectedHomePosts : posts.slice
 
   <section class="py-6" aria-labelledby="site-focus-heading">
     <h2 id="site-focus-heading" class="text-lg font-bold tracking-tight mb-4" style={`color: var(--text-primary);`}>
-      What this site is about
+      关于这个网站
     </h2>
     <p class="text-xs leading-[1.8] max-w-2xl" style={`color: var(--text-secondary);`}>
-      This is my home base for work, writing, and consulting. The engineering part comes from Kubernetes, platform work,
-      and AI Agent infra. The writing goes a little wider: Claude Code, OpenClaw, investing, career choices, and how I make
-      decisions when the answer is not sitting neatly in a document.
+      这里记录我做工程、做产品和做决策的过程。技术底色来自 Kubernetes、平台工程和 AI Agent 基础设施，也会写 Claude Code、OpenClaw、投资、职业选择，以及碰到没有标准答案的事时，我自己是怎么权衡的。
     </p>
   </section>
 
@@ -63,16 +61,16 @@ const homePosts = selectedHomePosts.length > 0 ? selectedHomePosts : posts.slice
     <div class="flex flex-col lg:flex-row lg:items-start gap-4">
       <div class="flex-1">
         <p class="text-[11px] font-semibold uppercase mb-2" style={`color: var(--text-tertiary); letter-spacing: 0;`}>
-          Daily AI Signal
+          每日 AI 信号
         </p>
         <h2 id="ai-news-heading" class="text-lg font-bold tracking-tight mb-3" style={`color: var(--text-primary);`}>
-          AI News
+          AI 日报
         </h2>
         <p class="text-xs leading-[1.8] max-w-2xl" style={`color: var(--text-secondary);`}>
-          A daily feed for tracking AI tools, agent workflows, model updates, infrastructure shifts, and the original links behind each event.
+          每天追踪 AI 工具、Agent 工作流、模型动态与基础设施变化，附上每条消息的一手链接。
         </p>
         <a href="/ai-news" class="tag-pill hover:text-[var(--color-accent)] mt-4 w-fit">
-          Browse AI News
+          浏览 AI 日报
         </a>
       </div>
       <div class="lg:w-[340px]">
@@ -93,7 +91,7 @@ const homePosts = selectedHomePosts.length > 0 ? selectedHomePosts : posts.slice
   <!-- Projects — show ALL -->
   <section id="projects" class="py-10">
     <h2 class="text-lg font-bold tracking-tight mb-8" style={`color: var(--text-primary);`}>
-      Projects
+      开源项目
     </h2>
     <div class="space-y-3">
       {projects.map((p) => (
@@ -109,14 +107,14 @@ const homePosts = selectedHomePosts.length > 0 ? selectedHomePosts : posts.slice
     <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-8">
       <div>
         <h2 class="text-lg font-bold tracking-tight mb-2" style={`color: var(--text-primary);`}>
-          Blog
+          博客
         </h2>
         <p class="text-xs leading-[1.8] max-w-xl" style={`color: var(--text-secondary);`}>
-          Selected writing on AI tooling, investing, career growth, and engineering practice.
+          精选文章，涵盖 AI 工具链、投资思考、职业成长与工程实践。
         </p>
       </div>
       <a href="/blog" class="tag-pill hover:text-[var(--color-accent)] w-fit">
-        Browse all posts
+        浏览全部文章
       </a>
     </div>
     <div class="space-y-3">

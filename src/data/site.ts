@@ -1,9 +1,9 @@
 export const site = {
   url: "https://www.charles-cheng.com",
   name: "Charles Cheng",
-  title: "Charles Cheng — AI Agent Infra Engineer",
+  title: "Charles Cheng｜AI Agent 产品与基础设施",
   description:
-    "Charles Cheng is an engineer building AI Agent infra, with writing on Kubernetes, cloud-native systems, Claude Code, investing, career choices, and decision making.",
+    "AI Agent 产品与基础设施工程师，记录工程实践、投资思考和日常决策。",
   author: {
     name: "Charles Cheng",
     alias: "安妮的心动录",
@@ -12,8 +12,8 @@ export const site = {
     x: "https://x.com/Charles77xixi",
   },
   newsletter: {
-    name: "AI News",
-    description: "Daily AI signal for builders: tools, agents, models, infra, product shifts, and the links behind each event.",
+    name: "AI 日报",
+    description: "每天追踪 AI 工具、Agent 工作流、模型动态与基础设施变化，附上每条消息的一手链接。",
   },
   image: "/images/avatar.jpg",
   keywords: [

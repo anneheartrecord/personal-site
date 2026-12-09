@@ -37,7 +37,7 @@ import { socials } from "../data/socials";
   <!-- Hobbies -->
   <div class="mt-6">
     <h3 class="text-xs font-semibold uppercase tracking-wider mb-2" style={`color: var(--text-tertiary);`}>
-      🎯 Hobbies
+      🎯 兴趣爱好
     </h3>
     <p class="text-[13px] leading-[1.75]" style={`color: var(--text-secondary);`}>
       {hero.hobbies}
@@ -47,7 +47,7 @@ import { socials } from "../data/socials";
   <!-- Life -->
   <div class="mt-5">
     <h3 class="text-xs font-semibold uppercase tracking-wider mb-2" style={`color: var(--text-tertiary);`}>
-      🏠 Life
+      🏠 生活
     </h3>
     <p class="text-[13px] leading-[1.75]" style={`color: var(--text-secondary);`}
        set:html={hero.life
@@ -66,7 +66,7 @@ import { socials } from "../data/socials";
         aria-controls="nuomi-photos-panel"
       >
         <span>🐱</span>
-        <span id="nuomi-toggle-text">Meet Nuomi</span>
+        <span id="nuomi-toggle-text">看看糯米</span>
       </button>
       <button
         id="nuomi-ai-toggle"
@@ -77,7 +77,7 @@ import { socials } from "../data/socials";
         aria-controls="nuomi-ai-panel"
       >
         <span>✨</span>
-        <span id="nuomi-ai-toggle-text">Meet Nuomi(AI)</span>
+        <span id="nuomi-ai-toggle-text">看看糯米（AI 版）</span>
       </button>
     </div>
 
@@ -127,7 +127,7 @@ import { socials } from "../data/socials";
   <!-- Countries visited -->
   <div class="mt-5">
     <h3 class="text-xs font-semibold uppercase tracking-wider mb-2" style={`color: var(--text-tertiary);`}>
-      🌏 Visited
+      🌏 去过的地方
     </h3>
     <div class="flex flex-wrap gap-2">
       {
@@ -226,15 +226,15 @@ import { socials } from "../data/socials";
         button: nuomiToggle,
         text: nuomiText,
         panelName: 'photos',
-        defaultLabel: 'Meet Nuomi',
-        activeLabel: 'Hide Nuomi',
+        defaultLabel: '看看糯米',
+        activeLabel: '收起糯米',
       },
       {
         button: nuomiAiToggle,
         text: nuomiAiText,
         panelName: 'ai',
-        defaultLabel: 'Meet Nuomi(AI)',
-        activeLabel: 'Hide Nuomi(AI)',
+        defaultLabel: '看看糯米（AI 版）',
+        activeLabel: '收起糯米（AI 版）',
       },
     ].filter((item) => item.button && item.text);
 
