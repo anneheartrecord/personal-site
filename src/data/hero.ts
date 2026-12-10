@@ -2,15 +2,15 @@ export const hero = {
   name: "Charles",
   nameCN: "安妮的心动录",
   avatar: "/images/avatar.jpg",
-  tagline: "做 AI Agent 产品与基础设施，也写工程、投资和个人决策。",
+  tagline: "Building AI Agent products and infra, writing about work, investing, and better decisions.",
   bio: [
-    "我是 **Charles**，网名 **安妮的心动录**。之前做 Kubernetes 和平台工程，现在在做 AI 陪伴产品和 Game Agent。工作主要从 0 到 1 搭海外 AI 应用，同时打磨底层的评测、记忆、工具链和稳定性。平时也参与开源，给 Kubernetes、OpenAI Agents、Microsoft Agent Framework、MCP 官方 SDK、Dify、RAGFlow、LiteLLM、OpenTelemetry 等社区合入过 **40+ PR**。",
-    "- ✍️ 平时在 **X** 上写东西，尽量只聊自己亲手做过、用过，或者真金白银买过教训的事。",
-    "- 📈 代码之外，平时主要琢磨现金流、投资和个人系统。",
-    "- 💬 想交流或咨询，可以直接加 [微信](/social#wechat)，备注一下背景和想解决的问题就好。",
+    "I'm **Charles** (aka **安妮的心动录**). I came up through Kubernetes, platform engineering, and infra tooling, and now work across **AI companion products and Game Agents** — shipping global AI apps from 0 to 1 while building the evaluation, memory, tool access, and reliability layers underneath. I've also contributed **40+ merged PRs** to open-source projects including Kubernetes, OpenAI Agents, Microsoft Agent Framework, MCP, Dify, and OpenTelemetry.",
+    "- ✍️ I write on **X** about Agent workflows, engineering practice, career choices, investing, and decision making. I prefer notes that come from something I have built, used, or paid for.",
+    "- 📈 Outside code, I spend a lot of time thinking about cash flow, investing, and personal systems.",
+    "- 💬 For consulting, add me on [WeChat](/social#wechat) and include the problem you want to solve. A little context upfront makes the conversation much better.",
   ],
-  hobbies: "平时喜欢旅行、水肺潜水、摄影、徒步，也看书、看电影、听歌、做投资。以前很宅，这两年才慢慢学着多出门，去自然里待着。",
-  life: "和伴侣还有猫 **糯米** 住在一起。日常就是工作、读书、写投资笔记，尽量把日子过得平静一点。",
+  hobbies: "Travel, scuba diving, photography, hiking, reading, movies, music, and investing. I used to be much more of an indoor person, so I am still learning to spend more time in nature.",
+  life: "I live with my long-time partner and our cat **Nuomi** (糯米). Most days are work, reading, investing notes, and trying to make life a little calmer than the default setting.",
   catPhotos: [
     { src: "/images/nuomi/糯米小时候.jpg", alt: "糯米小时候" },
     { src: "/images/nuomi/糯米玩平板.jpg", alt: "糯米玩平板" },
@@ -35,7 +35,7 @@ export const hero = {
   ],
   countries: [
     {
-      name: "泰国", flag: "🇹🇭",
+      name: "Thailand", flag: "🇹🇭",
       photos: [
         { src: "/images/travel/thailand/大皇宫.jpg", alt: "Grand Palace" },
         { src: "/images/travel/thailand/郑王庙.jpg", alt: "Wat Arun" },
@@ -49,7 +49,7 @@ export const hero = {
       ],
     },
     {
-      name: "菲律宾", flag: "🇵🇭",
+      name: "Philippines", flag: "🇵🇭",
       photos: [
         { src: "/images/travel/philippines/海滩.jpg", alt: "Beach" },
         { src: "/images/travel/philippines/海龟.jpg", alt: "Sea Turtle" },
@@ -63,7 +63,7 @@ export const hero = {
       ],
     },
     {
-      name: "马来西亚", flag: "🇲🇾",
+      name: "Malaysia", flag: "🇲🇾",
       photos: [
         { src: "/images/travel/malaysia/独立广场.jpg", alt: "Merdeka Square" },
         { src: "/images/travel/malaysia/默迪卡.jpg", alt: "Merdeka 118" },
@@ -77,7 +77,7 @@ export const hero = {
       ],
     },
     {
-      name: "印度尼西亚", flag: "🇮🇩",
+      name: "Indonesia", flag: "🇮🇩",
       photos: [
         { src: "/images/travel/indonesia/mount-bromo-crater.jpg", alt: "Mount Bromo Crater" },
         { src: "/images/travel/indonesia/mount-bromo-viewpoint.jpg", alt: "Mount Bromo Viewpoint" },
@@ -91,7 +91,7 @@ export const hero = {
       ],
     },
     {
-      name: "新加坡", flag: "🇸🇬",
+      name: "Singapore", flag: "🇸🇬",
       photos: [
         { src: "/images/travel/singapore/the-fullerton-hotel.jpg", alt: "The Fullerton Hotel" },
         { src: "/images/travel/singapore/jewel-changi-waterfall.jpg", alt: "Jewel Changi Waterfall" },
@@ -101,7 +101,7 @@ export const hero = {
       ],
     },
     {
-      name: "日本", flag: "🇯🇵",
+      name: "Japan", flag: "🇯🇵",
       photos: [
         { src: "/images/travel/japan/yasaka-shrine.jpg", alt: "Yasaka Shrine" },
         { src: "/images/travel/japan/ninenzaka.jpg", alt: "Ninenzaka" },

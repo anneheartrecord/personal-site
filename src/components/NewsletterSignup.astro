@@ -15,10 +15,10 @@ const statusId = `ai-news-signup-status-${source}`;
   <div class="flex flex-col gap-4">
     <div>
       <p class="text-[11px] font-semibold uppercase mb-2" style={`color: var(--text-tertiary); letter-spacing: 0;`}>
-        每日 AI 信号
+        Daily AI News
       </p>
       <h2 id={`ai-news-signup-${source}`} class={`${compact ? "text-base" : "text-lg"} font-bold tracking-tight mb-2`} style={`color: var(--text-primary);`}>
-        订阅{site.newsletter.name}
+        Subscribe to {site.newsletter.name}
       </h2>
       <p class="text-xs leading-[1.8]" style={`color: var(--text-secondary);`}>
         {site.newsletter.description}
@@ -53,7 +53,7 @@ const statusId = `ai-news-signup-status-${source}`;
         class="min-h-11 px-4 rounded-xl text-sm font-semibold cursor-pointer transition-all hover:opacity-90"
         style={`background: var(--color-accent); color: white;`}
       >
-        订阅
+        Subscribe
       </button>
     </form>
     <p
