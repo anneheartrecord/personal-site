@@ -1,4 +1,6 @@
 ---
+import NewsletterSignup from "../../components/NewsletterSignup.astro";
+import { blogSignupEnabled } from "../../lib/blog-signup";
 import Layout from "../../layouts/Layout.astro";
 import BlogShareCard from "../../components/BlogShareCard.astro";
 import { getCollection, render, type CollectionEntry } from "astro:content";
@@ -182,6 +184,12 @@ const readingLabel = ui.readingTime(getReadingMinutes(post.body ?? ""));
 
         <div class="article-prose" data-blog-content><Content /></div>
 
+        {blogSignupEnabled && (
+          <div class="blog-signup">
+            <NewsletterSignup channel="blog" source="blog-article" chinese={isChinese} />
+          </div>
+        )}
+
         <footer class="blog-article-footer">
           <a href="/blog">← {ui.back}</a>
         </footer>
@@ -291,6 +299,7 @@ const readingLabel = ui.readingTime(getReadingMinutes(post.body ?? ""));
     background: var(--article-card);
   }
 
+  .blog-signup,
   .blog-article-header,
   .mobile-toc,
   .blog-article-footer {
@@ -385,8 +394,12 @@ const readingLabel = ui.readingTime(getReadingMinutes(post.body ?? ""));
     line-height: 1;
   }
 
-  .blog-article-footer {
+  .blog-signup {
     margin-top: 3rem;
+  }
+
+  .blog-article-footer {
+    margin-top: 1.5rem;
     padding-top: 1.5rem;
     border-top: 1px solid var(--article-border);
     font-size: 0.875rem;

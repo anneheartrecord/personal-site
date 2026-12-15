@@ -1,4 +1,6 @@
 ---
+import NewsletterSignup from "../../components/NewsletterSignup.astro";
+import { blogSignupEnabled } from "../../lib/blog-signup";
 import Layout from "../../layouts/Layout.astro";
 import BlogSearch from "../../components/BlogSearch.astro";
 import { site } from "../../data/site";
@@ -181,6 +183,12 @@ const postsByYear: Array<[string, typeof posts]> = (() => {
   <p class="text-sm leading-relaxed mb-8 max-w-2xl" style={`color: var(--text-secondary);`}>
     Writing is where I clarify ideas. Start with the selected essays, or browse by topic if you already know what you are looking for.
   </p>
+
+  {blogSignupEnabled && (
+    <div class="mb-7">
+      <NewsletterSignup channel="blog" source="blog-index" compact chinese />
+    </div>
+  )}
 
   <BlogSearch postCount={posts.length} />
 

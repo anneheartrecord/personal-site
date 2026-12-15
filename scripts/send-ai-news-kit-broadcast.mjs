@@ -239,6 +239,11 @@ const createBroadcast = async (issue) => {
     return;
   }
 
+  const segmentId = Number(process.env.KIT_AI_NEWS_SEGMENT_ID);
+  if (!Number.isSafeInteger(segmentId) || segmentId <= 0) {
+    throw new Error("Set KIT_AI_NEWS_SEGMENT_ID to the AI News segment before broadcasting.");
+  }
+
   const sendAt =
     process.env.KIT_BROADCAST_SEND_AT ||
     new Date(Date.now() + 5 * 60 * 1000).toISOString();
@@ -253,6 +258,7 @@ const createBroadcast = async (issue) => {
     public: true,
     published_at: new Date(`${issue.date}T00:00:00+08:00`).toISOString(),
     send_at: sendAt,
+    subscriber_filter: [{ all: [{ type: "segment", ids: [segmentId] }] }],
   };
 
   const templateId = Number(process.env.KIT_BROADCAST_TEMPLATE_ID || "");

@@ -4,30 +4,38 @@ import { site } from "../data/site";
 interface Props {
   compact?: boolean;
   source?: string;
+  channel?: "ai-news" | "blog";
+  chinese?: boolean;
 }
 
-const { compact = false, source = "site" } = Astro.props;
-const formId = `ai-news-signup-form-${source}`;
-const statusId = `ai-news-signup-status-${source}`;
+const { compact = false, source = "site", channel = "ai-news", chinese = false } = Astro.props;
+const blog = channel === "blog";
+const prefix = `${channel}-signup-${source}`;
+const formId = `${prefix}-form`;
+const statusId = `${prefix}-status`;
+const heading = blog
+  ? (chinese ? "订阅博客更新" : "Get new essays by email")
+  : `Subscribe to ${site.newsletter.name}`;
+const description = blog
+  ? (chinese ? "我会不定期把新文章的摘要和原文链接发到你的邮箱。"
+    : "Occasional emails with a short summary and a link to my latest writing.")
+  : site.newsletter.description;
 ---
 
-<section class={`card ${compact ? "p-4" : "p-5 sm:p-6"}`} aria-labelledby={`ai-news-signup-${source}`}>
+<section class:list={["card", compact ? "p-4" : "p-5 sm:p-6"]} aria-labelledby={prefix}>
   <div class="flex flex-col gap-4">
     <div>
-      <p class="text-[11px] font-semibold uppercase mb-2" style={`color: var(--text-tertiary); letter-spacing: 0;`}>
-        Daily AI News
-      </p>
-      <h2 id={`ai-news-signup-${source}`} class={`${compact ? "text-base" : "text-lg"} font-bold tracking-tight mb-2`} style={`color: var(--text-primary);`}>
-        Subscribe to {site.newsletter.name}
+      {!blog && <p class="text-[11px] font-semibold uppercase mb-2" style="color: var(--text-tertiary);">Daily AI News</p>}
+      <h2 id={prefix} class={`${compact ? "text-base" : "text-lg"} font-bold tracking-tight mb-1`} style="color: var(--text-primary);">
+        {heading}
       </h2>
-      <p class="text-xs leading-[1.8]" style={`color: var(--text-secondary);`}>
-        {site.newsletter.description}
-      </p>
+      <p class="text-sm leading-relaxed" style="color: var(--text-secondary);">{description}</p>
     </div>
 
     <form
       id={formId}
-      action="/api/ai-news-subscribe"
+      action={`/api/${channel}-subscribe`}
+      data-language={chinese ? "zh" : "en"}
       method="post"
       class="flex flex-col sm:flex-row gap-2"
       data-newsletter-subscribe-form
@@ -36,7 +44,7 @@ const statusId = `ai-news-signup-status-${source}`;
     >
       <input type="text" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
       <div class="flex-1">
-        <label for={`email-${source}`} class="sr-only">Email address</label>
+        <label for={`email-${source}`} class="sr-only">{chinese ? "邮箱地址" : "Email address"}</label>
         <input
           id={`email-${source}`}
           name="email"
@@ -44,96 +52,91 @@ const statusId = `ai-news-signup-status-${source}`;
           autocomplete="email"
           required
           placeholder="you@example.com"
-          class="w-full min-h-11 px-3 py-2 rounded-xl text-sm outline-none"
+          maxlength="254"
+          class="w-full min-h-11 px-3 py-2 rounded-xl text-sm focus-visible:outline-2 focus-visible:outline-offset-2"
           style={`background: var(--bg-secondary); color: var(--text-primary); border: 1px solid var(--border-color);`}
         />
       </div>
       <button
         type="submit"
         class="min-h-11 px-4 rounded-xl text-sm font-semibold cursor-pointer transition-all hover:opacity-90"
-        style={`background: var(--color-accent); color: white;`}
+        style={`background: #2563eb; color: white;`}
       >
-        Subscribe
+        {chinese ? "订阅" : "Subscribe"}
       </button>
     </form>
-    <p
-      id={statusId}
-      class="text-[11px] leading-relaxed"
-      style={`color: var(--text-tertiary);`}
-      role="status"
-      aria-live="polite"
-      data-newsletter-subscribe-status
-    />
-
-    <p class="text-[11px] leading-relaxed" style={`color: var(--text-tertiary);`}>
-      No spam. Every issue links back to the original sources.
+    <p id={statusId} class="text-sm empty:hidden" style="color: var(--text-primary);" role="status" aria-live="polite" data-newsletter-subscribe-status />
+    <p class="text-xs leading-relaxed" style="color: var(--text-secondary);">
+      {blog ? (
+        <>
+          {chinese ? "仅订阅博客，不含 AI 日报。可随时退订。" : "Blog only. No daily AI News. Unsubscribe anytime."}
+          {" "}<a href="/blog/rss.xml" class="underline underline-offset-2">RSS</a>
+        </>
+      ) : "No spam. Every issue links back to the original sources."}
     </p>
   </div>
 </section>
 
 <script>
-  if (!window.__aiNewsKitSignupBound) {
-    window.__aiNewsKitSignupBound = true;
+  document.addEventListener("submit", async (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || !form.matches("[data-newsletter-subscribe-form]")) {
+      return;
+    }
 
-    document.addEventListener("submit", async (event) => {
-      const form = event.target;
-      if (!(form instanceof HTMLFormElement) || !form.matches("[data-newsletter-subscribe-form]")) {
-        return;
+    event.preventDefault();
+
+    const emailInput = form.querySelector('input[name="email"]');
+    const websiteInput = form.querySelector('input[name="website"]');
+    const submitButton = form.querySelector('button[type="submit"]');
+    const status = form.parentElement?.querySelector("[data-newsletter-subscribe-status]");
+    const source = form.dataset.newsletterSource ?? "site";
+
+    if (!(emailInput instanceof HTMLInputElement) || !(submitButton instanceof HTMLButtonElement)) {
+      return;
+    }
+
+    const chinese = form.dataset.language === "zh";
+    if (submitButton.disabled || !emailInput.reportValidity()) {
+      return;
+    }
+
+    const originalButtonText = submitButton.textContent ?? "Subscribe";
+    submitButton.disabled = true;
+    submitButton.textContent = chinese ? "正在提交…" : "Subscribing…";
+    if (status) {
+      status.textContent = "";
+    }
+
+    try {
+      const response = await fetch(form.action, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+        },
+        body: JSON.stringify({
+          email: emailInput.value,
+          source,
+          website: websiteInput instanceof HTMLInputElement ? websiteInput.value : "",
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Kit returned ${response.status}`);
       }
 
-      event.preventDefault();
-
-      const emailInput = form.querySelector('input[name="email"]');
-      const websiteInput = form.querySelector('input[name="website"]');
-      const submitButton = form.querySelector('button[type="submit"]');
-      const status = form.parentElement?.querySelector("[data-newsletter-subscribe-status]");
-      const source = form.dataset.newsletterSource ?? "site";
-
-      if (!(emailInput instanceof HTMLInputElement) || !(submitButton instanceof HTMLButtonElement)) {
-        return;
-      }
-
-      if (!emailInput.reportValidity()) {
-        return;
-      }
-
-      const originalButtonText = submitButton.textContent ?? "Subscribe";
-      submitButton.disabled = true;
-      submitButton.textContent = "Subscribing...";
+      emailInput.value = "";
       if (status) {
-        status.textContent = "";
+        status.textContent = chinese ? "申请已提交。如收到确认邮件，请点击邮件中的确认链接。" : "Request received. If you get a confirmation email, follow the link to finish.";
       }
-
-      try {
-        const response = await fetch(form.action, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json; charset=utf-8",
-          },
-          body: JSON.stringify({
-            email: emailInput.value,
-            source,
-            website: websiteInput instanceof HTMLInputElement ? websiteInput.value : "",
-          }),
-        });
-
-        if (!response.ok) {
-          throw new Error(`Kit returned ${response.status}`);
-        }
-
-        emailInput.value = "";
-        if (status) {
-          status.textContent = "Subscribed. Check your inbox if confirmation is required.";
-        }
-      } catch (error) {
-        console.error(error);
-        if (status) {
-          status.textContent = "Subscription is not available yet. Please try again later.";
-        }
-      } finally {
-        submitButton.disabled = false;
-        submitButton.textContent = originalButtonText;
+    } catch (error) {
+      console.error(error);
+      if (status) {
+        status.textContent = chinese ? "暂时无法订阅，请稍后重试。" : "Subscription unavailable. Please try again later.";
       }
-    });
-  }
+    } finally {
+      submitButton.disabled = false;
+      submitButton.textContent = originalButtonText;
+    }
+  });
 </script>
