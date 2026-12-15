@@ -12,8 +12,8 @@ export const site = {
     x: "https://x.com/Charles77xixi",
   },
   newsletter: {
-    name: "AI News",
-    description: "Daily AI signal for builders: tools, agents, models, infra, product shifts, and the links behind each event.",
+    name: "Charles’s Newsletter",
+    description: "I write about AI, investing, personal growth, and building products independently.",
   },
   image: "/images/avatar.jpg",
   keywords: [

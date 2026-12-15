@@ -1,142 +1,182 @@
 ---
 import { site } from "../data/site";
+import { blogSignupEnabled } from "../lib/blog-signup";
 
 interface Props {
   compact?: boolean;
-  source?: string;
+  source: string;
   channel?: "ai-news" | "blog";
   chinese?: boolean;
 }
 
-const { compact = false, source = "site", channel = "ai-news", chinese = false } = Astro.props;
-const blog = channel === "blog";
-const prefix = `${channel}-signup-${source}`;
-const formId = `${prefix}-form`;
-const statusId = `${prefix}-status`;
-const heading = blog
-  ? (chinese ? "订阅博客更新" : "Get new essays by email")
-  : `Subscribe to ${site.newsletter.name}`;
-const description = blog
-  ? (chinese ? "我会不定期把新文章的摘要和原文链接发到你的邮箱。"
-    : "Occasional emails with a short summary and a link to my latest writing.")
-  : site.newsletter.description;
+const { compact = false, source, channel = "blog", chinese = false } = Astro.props;
+const prefix = `newsletter-${source}`;
+const topics = [
+  {
+    id: "blog",
+    name: chinese ? "个人博客" : "Blog",
+    detail: chinese ? "不定期更新原创文章" : "Occasional essays and reflections",
+  },
+  {
+    id: "ai-news",
+    name: "AI News",
+    detail: chinese ? "每日精选 AI 行业动态" : "Daily AI news and analysis",
+  },
+].filter((topic) => topic.id !== "blog" || blogSignupEnabled);
 ---
 
-<section class:list={["card", compact ? "p-4" : "p-5 sm:p-6"]} aria-labelledby={prefix}>
-  <div class="flex flex-col gap-4">
-    <div>
-      {!blog && <p class="text-[11px] font-semibold uppercase mb-2" style="color: var(--text-tertiary);">Daily AI News</p>}
-      <h2 id={prefix} class={`${compact ? "text-base" : "text-lg"} font-bold tracking-tight mb-1`} style="color: var(--text-primary);">
-        {heading}
-      </h2>
-      <p class="text-sm leading-relaxed" style="color: var(--text-secondary);">{description}</p>
-    </div>
-
-    <form
-      id={formId}
-      action={`/api/${channel}-subscribe`}
-      data-language={chinese ? "zh" : "en"}
-      method="post"
-      class="flex flex-col sm:flex-row gap-2"
-      data-newsletter-subscribe-form
-      data-newsletter-source={source}
-      aria-describedby={statusId}
-    >
-      <input type="text" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
-      <div class="flex-1">
-        <label for={`email-${source}`} class="sr-only">{chinese ? "邮箱地址" : "Email address"}</label>
-        <input
-          id={`email-${source}`}
-          name="email"
-          type="email"
-          autocomplete="email"
-          required
-          placeholder="you@example.com"
-          maxlength="254"
-          class="w-full min-h-11 px-3 py-2 rounded-xl text-sm focus-visible:outline-2 focus-visible:outline-offset-2"
-          style={`background: var(--bg-secondary); color: var(--text-primary); border: 1px solid var(--border-color);`}
-        />
+<section id="newsletter" class:list={["newsletter", compact ? "p-4" : "p-5 sm:p-6"]} aria-labelledby={prefix}>
+  <h2 id={prefix} class="text-lg font-bold tracking-tight mb-1">
+    {chinese ? "订阅 Charles 的 Newsletter" : site.newsletter.name}
+  </h2>
+  <p class="text-sm leading-relaxed">
+    {chinese ? "分享我在 AI、投资、个人成长与独立开发上的思考。" : site.newsletter.description}
+  </p>
+  <form
+    action="/api/newsletter-subscribe"
+    method="post"
+    data-language={chinese ? "zh" : "en"}
+    data-newsletter-subscribe-form
+    aria-describedby={`${prefix}-status`}
+  >
+    <input type="hidden" name="source" value={source} />
+    <input type="text" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
+    <fieldset class="mt-4 min-w-0">
+      <legend class="sr-only">{chinese ? "选择订阅栏目，可多选" : "Choose one or both newsletters"}</legend>
+      <div class="topics">
+        {topics.map(({ id, name, detail }) => (
+          <label class="topic">
+            <input type="checkbox" name={id} value="1" checked={id === channel} data-label={name} />
+            <span>
+              <strong class="block text-sm font-semibold">{name}</strong>
+              <span class="block text-xs leading-relaxed mt-0.5">{detail}</span>
+            </span>
+          </label>
+        ))}
       </div>
-      <button
-        type="submit"
-        class="min-h-11 px-4 rounded-xl text-sm font-semibold cursor-pointer transition-all hover:opacity-90"
-        style={`background: #2563eb; color: white;`}
-      >
+    </fieldset>
+    <div class="email-row mt-3">
+      <label for={`${prefix}-email`} class="sr-only">{chinese ? "邮箱地址" : "Email address"}</label>
+      <input
+        id={`${prefix}-email`}
+        name="email"
+        type="email"
+        autocomplete="email"
+        required
+        placeholder={chinese ? "输入你的邮箱" : "you@example.com"}
+        maxlength="254"
+        class="min-w-0 flex-1 min-h-11 px-3 rounded-xl text-base sm:text-sm"
+      />
+      <button type="submit" class="min-h-11 px-5 rounded-xl text-sm font-semibold cursor-pointer hover:opacity-90 disabled:cursor-wait">
         {chinese ? "订阅" : "Subscribe"}
       </button>
-    </form>
-    <p id={statusId} class="text-sm empty:hidden" style="color: var(--text-primary);" role="status" aria-live="polite" data-newsletter-subscribe-status />
-    <p class="text-xs leading-relaxed" style="color: var(--text-secondary);">
-      {blog ? (
-        <>
-          {chinese ? "仅订阅博客，不含 AI 日报。可随时退订。" : "Blog only. No daily AI News. Unsubscribe anytime."}
-          {" "}<a href="/blog/rss.xml" class="underline underline-offset-2">RSS</a>
-        </>
-      ) : "No spam. Every issue links back to the original sources."}
-    </p>
-  </div>
+    </div>
+    <p id={`${prefix}-status`} role="status" aria-live="polite" class="mt-3 text-sm empty:hidden"></p>
+  </form>
+  <p class="flex flex-wrap items-center justify-between gap-2 mt-3 text-xs leading-relaxed">
+    <span>{chinese ? "可多选，随时退订。" : "Choose one or both. Unsubscribe anytime."}</span>
+    <a href={channel === "blog" ? "/blog/rss.xml" : "/ai-news/rss.xml"} class="underline underline-offset-2">
+      {channel === "blog" ? "Blog RSS" : "AI News RSS"}
+    </a>
+  </p>
 </section>
+
+<style>
+  .newsletter {
+    container-type: inline-size;
+    border-radius: 16px;
+    border: 1px solid var(--border-color);
+    background: var(--card-bg);
+    color: var(--text-primary);
+    box-shadow: var(--card-shadow);
+  }
+  h2, h2 + p { text-wrap: balance; }
+  p, .topic span span { color: var(--text-secondary); }
+  .topics, .email-row { display: flex; gap: 0.625rem; }
+  .topic {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex: 1;
+    padding: 0.75rem;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .topic:has(:checked) {
+    background: var(--accent-glow);
+    border-color: var(--color-accent);
+  }
+  .topic:hover { border-color: var(--color-accent); }
+  input[type="checkbox"] { width: 1rem; height: 1rem; accent-color: #2563eb; }
+  input[type="email"] { background: var(--bg-secondary); border: 1px solid var(--border-color); }
+  button { color: white; background: #2563eb; }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+  [role="status"] { color: var(--text-primary); }
+  @container (max-width: 30rem) {
+    .topics { flex-direction: column; }
+  }
+  @container (max-width: 19rem) {
+    .email-row { flex-direction: column; }
+    h2 { font-size: 1rem; }
+  }
+</style>
 
 <script>
   document.addEventListener("submit", async (event) => {
     const form = event.target;
-    if (!(form instanceof HTMLFormElement) || !form.matches("[data-newsletter-subscribe-form]")) {
-      return;
-    }
-
+    if (!(form instanceof HTMLFormElement) || !form.matches("[data-newsletter-subscribe-form]")) return;
     event.preventDefault();
 
-    const emailInput = form.querySelector('input[name="email"]');
-    const websiteInput = form.querySelector('input[name="website"]');
-    const submitButton = form.querySelector('button[type="submit"]');
-    const status = form.parentElement?.querySelector("[data-newsletter-subscribe-status]");
-    const source = form.dataset.newsletterSource ?? "site";
-
-    if (!(emailInput instanceof HTMLInputElement) || !(submitButton instanceof HTMLButtonElement)) {
-      return;
-    }
+    const button = form.querySelector("button");
+    const email = form.querySelector<HTMLInputElement>('input[type="email"]');
+    const status = form.querySelector<HTMLElement>('[role="status"]');
+    const choices = form.querySelector("fieldset");
+    if (!email || !button || !status || !choices || button.disabled) return;
 
     const chinese = form.dataset.language === "zh";
-    if (submitButton.disabled || !emailInput.reportValidity()) {
+    const selected = Array.from(choices.querySelectorAll<HTMLInputElement>("input:checked"));
+    if (!selected.length) {
+      status.textContent = chinese ? "请至少选择一个栏目。" : "Choose at least one newsletter.";
+      choices.querySelector("input")?.focus();
       return;
     }
 
-    const originalButtonText = submitButton.textContent ?? "Subscribe";
-    submitButton.disabled = true;
-    submitButton.textContent = chinese ? "正在提交…" : "Subscribing…";
-    if (status) {
-      status.textContent = "";
-    }
-
+    const payload = Object.fromEntries(new FormData(form));
+    const label = button.textContent;
+    button.disabled = choices.disabled = email.readOnly = true;
+    button.textContent = chinese ? "提交中…" : "Subscribing…";
+    status.textContent = "";
     try {
       const response = await fetch(form.action, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json; charset=utf-8",
-        },
-        body: JSON.stringify({
-          email: emailInput.value,
-          source,
-          website: websiteInput instanceof HTMLInputElement ? websiteInput.value : "",
-        }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
       });
-
-      if (!response.ok) {
-        throw new Error(`Kit returned ${response.status}`);
+      const result = await response.json();
+      if (!response.ok || !result.ok) {
+        const done = selected.find((box) => result.accepted?.includes(box.name));
+        const retry = selected.find((box) => box !== done);
+        if (done && retry) {
+          done.checked = false;
+          status.textContent = chinese
+            ? `${done.dataset.label}已提交。请重试${retry.dataset.label}。`
+            : `${done.dataset.label} request received. Retry ${retry.dataset.label}.`;
+          return;
+        }
+        throw new Error("subscription_failed");
       }
 
-      emailInput.value = "";
-      if (status) {
-        status.textContent = chinese ? "申请已提交。如收到确认邮件，请点击邮件中的确认链接。" : "Request received. If you get a confirmation email, follow the link to finish.";
-      }
-    } catch (error) {
-      console.error(error);
-      if (status) {
-        status.textContent = chinese ? "暂时无法订阅，请稍后重试。" : "Subscription unavailable. Please try again later.";
-      }
+      const names = selected.map((box) => box.dataset.label).join(chinese ? "和" : " and ");
+      email.value = "";
+      status.textContent = chinese
+        ? `已提交${names}的订阅申请。收到确认邮件后，请点击邮件中的链接。`
+        : `Request received for ${names}. Follow the link in any confirmation email you receive.`;
+    } catch {
+      status.textContent = chinese ? "暂时无法订阅，请稍后重试。" : "Subscription unavailable. Please try again later.";
     } finally {
-      submitButton.disabled = false;
-      submitButton.textContent = originalButtonText;
+      button.disabled = choices.disabled = email.readOnly = false;
+      button.textContent = label;
     }
   });
 </script>

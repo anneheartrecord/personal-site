@@ -5,6 +5,7 @@ import WorkTimeline from "../components/WorkTimeline.astro";
 import ProjectCard from "../components/ProjectCard.astro";
 import BlogCard from "../components/BlogCard.astro";
 import NewsletterSignup from "../components/NewsletterSignup.astro";
+import { blogSignupEnabled } from "../lib/blog-signup";
 import { projects } from "../data/projects";
 import { site } from "../data/site";
 import { getPersonSchema } from "../lib/person-schema";
@@ -59,26 +60,16 @@ const homePosts = selectedHomePosts.length > 0 ? selectedHomePosts : posts.slice
 
   <div class="section-divider my-6"></div>
 
-  <section class="py-6" aria-labelledby="ai-news-heading">
-    <div class="flex flex-col lg:flex-row lg:items-start gap-4">
-      <div class="flex-1">
-        <p class="text-[11px] font-semibold uppercase mb-2" style={`color: var(--text-tertiary); letter-spacing: 0;`}>
-          Daily AI Signal
-        </p>
-        <h2 id="ai-news-heading" class="text-lg font-bold tracking-tight mb-3" style={`color: var(--text-primary);`}>
-          AI News
-        </h2>
-        <p class="text-xs leading-[1.8] max-w-2xl" style={`color: var(--text-secondary);`}>
-          A daily feed for tracking AI tools, agent workflows, model updates, infrastructure shifts, and the original links behind each event.
-        </p>
-        <a href="/ai-news" class="tag-pill hover:text-[var(--color-accent)] mt-4 w-fit">
-          Browse AI News
-        </a>
-      </div>
-      <div class="lg:w-[340px]">
-        <NewsletterSignup compact source="home-ai-news" />
-      </div>
+  {blogSignupEnabled && <NewsletterSignup source="home" chinese />}
+
+  <section class="py-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between" aria-labelledby="ai-news-heading">
+    <div>
+      <h2 id="ai-news-heading" class="text-lg font-bold tracking-tight mb-2">AI News</h2>
+      <p class="text-xs leading-[1.8] max-w-xl" style="color: var(--text-secondary);">
+        A daily roundup of AI tools, agents, models, and infrastructure, with links to original sources.
+      </p>
     </div>
+    <a href="/ai-news" class="tag-pill hover:text-[var(--color-accent)] w-fit shrink-0">Browse AI News</a>
   </section>
 
   <div class="section-divider my-6"></div>

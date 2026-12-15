@@ -156,16 +156,17 @@ Deliverables:
 Subscription behavior:
 
 - Uses Kit as the preferred newsletter system.
-- The signup form posts to the server-side `/api/ai-news-subscribe` endpoint.
+- The shared newsletter form posts to `/api/newsletter-subscribe`. Home and blog pages preselect Blog. AI News pages preselect AI News. Readers can choose either or both.
+- Only explicit selections are added. Leaving an option unchecked never removes a subscription. If one request fails, retry only the missing topic. The original single-topic endpoints remain available for older clients.
 - Set `KIT_FORM_ID` and `KIT_API_KEY` in Vercel to subscribe users to the configured Kit form.
 - Do not expose Kit API secrets in the static site.
 - Keep `AI_NEWS_BROADCAST_ENABLED` disabled until sending is approved. Set the GitHub variable `KIT_AI_NEWS_SEGMENT_ID` to a Kit segment restricted to subscribers of the AI News form. Both broadcast creation and draft updates require this segment.
 
 Blog subscriptions
 
-- Create a separate Kit form with email confirmation enabled. Set `KIT_BLOG_FORM_ID` in Vercel to its numeric ID and redeploy. The blog index and posts share `/api/blog-subscribe`. The form stays hidden without valid, distinct form IDs and a server key.
+- Create a separate Kit form with email confirmation enabled. Set `KIT_BLOG_FORM_ID` in Vercel to its numeric ID and redeploy. The Blog option requires distinct form IDs and a server key.
 - Use the Blog form as the audience filter for manual broadcasts. Avoid sending to the entire account. Signing up for one form does not add the reader to the other.
-- Run `node --test scripts/newsletter.test.mjs` to check both endpoints without contacting Kit.
+- Run `node --test scripts/newsletter.test.mjs` to check all signup endpoints without contacting Kit.
 
 Why Kit first:
 

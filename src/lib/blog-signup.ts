@@ -2,5 +2,5 @@
 const blog = import.meta.env.KIT_BLOG_FORM_ID?.trim();
 const aiNews = import.meta.env.KIT_FORM_ID?.trim();
 export const blogSignupEnabled = Boolean(
-  aiNews && blog && /^[1-9]\d*$/.test(blog) && blog !== aiNews && import.meta.env.KIT_API_KEY,
+  aiNews && /^[1-9]\d*$/.test(aiNews) && blog && /^[1-9]\d*$/.test(blog) && blog !== aiNews && import.meta.env.KIT_API_KEY,
 );

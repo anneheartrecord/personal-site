@@ -36,10 +36,32 @@ const readBody = async (request) => {
   return JSON.parse(text);
 };
 
-// Form membership determines the audience. Never use a client-provided form ID.
+const channels = ["blog", "ai-news"];
+
+async function subscribe(formId, email, channel, source) {
+  const subscription = { api_key: process.env.KIT_API_KEY, email };
+  // Kit fields belong to the contact. Preserve AI News attribution on blog signups.
+  if (channel === "ai-news") {
+    const label = typeof source === "string" ? source : "";
+    subscription.fields = { source: label.replace(/[^\w-]/g, "").slice(0, 40) || "ai-news" };
+  }
+  try {
+    const result = await fetch(`${KIT_API_BASE_URL}/forms/${formId}/subscribe`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json; charset=utf-8" },
+      body: JSON.stringify(subscription),
+      signal: AbortSignal.timeout(8000),
+    });
+    return result.ok;
+  } catch {
+    return false;
+  }
+}
+
+// Legacy single-topic routes stay locked to their original form.
 export function createSubscribeHandler(channel) {
-  if (!["ai-news", "blog"].includes(channel)) throw new Error("invalid_channel");
-  const blog = channel === "blog";
+  const unified = channel === "newsletter";
+  if (!unified && !channels.includes(channel)) throw new Error("invalid_channel");
   return async function handler(request, response) {
     if (request.method !== "POST") {
       response.setHeader("Allow", "POST");
@@ -59,30 +81,29 @@ export function createSubscribeHandler(channel) {
       return sendJson(response, 400, { error: "invalid_email" });
     }
 
-    const aiFormId = process.env.KIT_FORM_ID?.trim();
-    const formId = blog ? process.env.KIT_BLOG_FORM_ID?.trim() : aiFormId;
-    const apiKey = process.env.KIT_API_KEY;
-    if (!apiKey || !/^[1-9]\d*$/.test(formId ?? "") || (blog && (!aiFormId || formId === aiFormId))) {
+    const selected = unified ? channels.filter((name) => payload[name] === "1") : [channel];
+    if (!selected.length) {
+      return sendJson(response, 400, { error: "select_topic" });
+    }
+
+    const forms = {
+      blog: process.env.KIT_BLOG_FORM_ID?.trim(),
+      "ai-news": process.env.KIT_FORM_ID?.trim(),
+    };
+    const valid = (id) => /^[1-9]\d*$/.test(id ?? "");
+    if (!process.env.KIT_API_KEY || !valid(forms["ai-news"]) ||
+        (selected.includes("blog") && (!valid(forms.blog) || forms.blog === forms["ai-news"]))) {
       return sendJson(response, 503, { error: "subscription_not_configured" });
     }
 
-    const subscription = { api_key: apiKey, email };
-    // Kit custom fields are shared across forms. Preserve existing AI News attribution.
-    if (!blog) {
-      const source = typeof payload.source === "string" ? payload.source : "";
-      subscription.fields = { source: source.replace(/[^\w-]/g, "").slice(0, 40) || "ai-news" };
+    // Both forms can create the same Kit contact. Avoid racing the two writes.
+    const accepted = [];
+    for (const topic of selected) {
+      if (await subscribe(forms[topic], email, topic, payload.source)) accepted.push(topic);
     }
-    try {
-      const result = await fetch(`${KIT_API_BASE_URL}/forms/${formId}/subscribe`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json; charset=utf-8" },
-        body: JSON.stringify(subscription),
-        signal: AbortSignal.timeout(8000),
-      });
-      if (result.ok) return sendJson(response, 200, { ok: true });
-    } catch {
-      // Keep subscriber data and provider details out of errors.
+    if (accepted.length !== selected.length) {
+      return sendJson(response, 502, { error: "subscription_failed", accepted });
     }
-    return sendJson(response, 502, { error: "subscription_failed" });
+    return sendJson(response, 200, { ok: true });
   };
 }

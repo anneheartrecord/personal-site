@@ -102,7 +102,7 @@ const aiNewsIndexUrl = new URL("/ai-news", site.url).toString();
     <div class="prose"><Content /></div>
 
     <div class="mt-12">
-      <NewsletterSignup source={`ai-news-${issue.id}`} />
+      <NewsletterSignup channel="ai-news" source={`ai-news-${issue.id}`} />
     </div>
 
     <div class="mt-12 pt-6" style={`border-top: 1px solid var(--border-color);`}>
