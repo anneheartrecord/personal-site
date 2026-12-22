@@ -365,7 +365,7 @@ class BlogShareCard extends HTMLElement {
       date: this.dataset.date ?? "",
       url: this.dataset.url ?? window.location.href,
       authorName: this.dataset.authorName ?? "Charles Cheng",
-      authorAlias: this.dataset.authorAlias ?? "安妮的心动录",
+      authorAlias: this.dataset.authorAlias ?? "山风",
       excerpt: readOpeningExcerpt(description),
     };
   }

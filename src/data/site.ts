@@ -6,7 +6,7 @@ export const site = {
     "Charles Cheng works across AI Agent products and infra, with writing on Kubernetes, cloud-native systems, Claude Code, investing, career choices, and decision making.",
   author: {
     name: "Charles Cheng",
-    alias: "安妮的心动录",
+    alias: "山风",
     email: "chengxisheng777@gmail.com",
     github: "https://github.com/anneheartrecord",
     x: "https://x.com/Charles77xixi",
@@ -18,7 +18,7 @@ export const site = {
   image: "/images/avatar.jpg",
   keywords: [
     "Charles Cheng",
-    "安妮的心动录",
+    "山风",
     "full-stack engineer",
     "Kubernetes",
     "cloud-native infrastructure",

@@ -1,10 +1,10 @@
 export const hero = {
   name: "Charles",
-  nameCN: "安妮的心动录",
+  nameCN: "山风",
   avatar: "/images/avatar.jpg",
   tagline: "Building AI Agent products and infra, writing about work, investing, and better decisions.",
   bio: [
-    "I'm **Charles** (aka **安妮的心动录**). I came up through Kubernetes, platform engineering, and infra tooling, and now work across **AI companion products and Game Agents** — shipping global AI apps from 0 to 1 while building the evaluation, memory, tool access, and reliability layers underneath. I've also contributed **40+ merged PRs** to open-source projects including Kubernetes, OpenAI Agents, Microsoft Agent Framework, MCP, Dify, and OpenTelemetry.",
+    "I'm **Charles** (aka **山风**). I came up through Kubernetes, platform engineering, and infra tooling, and now work across **AI companion products and Game Agents** — shipping global AI apps from 0 to 1 while building the evaluation, memory, tool access, and reliability layers underneath. I've also contributed **40+ merged PRs** to open-source projects including Kubernetes, OpenAI Agents, Microsoft Agent Framework, MCP, Dify, and OpenTelemetry.",
     "- ✍️ I write on **X** about Agent workflows, engineering practice, career choices, investing, and decision making. I prefer notes that come from something I have built, used, or paid for.",
     "- 📈 Outside code, I spend a lot of time thinking about cash flow, investing, and personal systems.",
     "- 💬 For consulting, add me on [WeChat](/social#wechat) and include the problem you want to solve. A little context upfront makes the conversation much better.",
